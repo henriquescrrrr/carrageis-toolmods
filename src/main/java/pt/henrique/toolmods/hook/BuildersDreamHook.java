@@ -28,6 +28,7 @@ public final class BuildersDreamHook {
     private static boolean initialized = false;
     private static Object api;
     private static Method hasActiveServiceMethod;
+    private static Method isDreamBlockMethod;
 
     private BuildersDreamHook() {}
 
@@ -50,6 +51,8 @@ public final class BuildersDreamHook {
             if (registration != null && registration.getProvider() != null) {
                 api = registration.getProvider();
                 hasActiveServiceMethod = api.getClass().getMethod("hasActiveService", UUID.class);
+                isDreamBlockMethod = api.getClass().getMethod("isDreamBlock",
+                        String.class, int.class, int.class, int.class);
                 available = true;
                 logger.info("BuildersDream hook enabled — builder-service drop suppression active.");
             } else {
@@ -78,6 +81,26 @@ public final class BuildersDreamHook {
             return result instanceof Boolean b && b;
         } catch (Exception e) {
             // On error, do not suppress — avoid silently breaking normal mining.
+            return false;
+        }
+    }
+
+    /**
+     * Checks whether a block was placed during a BuildersDream service. Multi-block mods
+     * remove extra blocks without a BlockBreakEvent, so BuildersDream never sees them: a
+     * dream block broken that way would drop as a real item. They skip such blocks.
+     *
+     * @return {@code true} if BuildersDream tracks the block
+     */
+    public static boolean isDreamBlock(org.bukkit.block.Block block) {
+        if (!available || api == null || isDreamBlockMethod == null) {
+            return false;
+        }
+        try {
+            Object result = isDreamBlockMethod.invoke(api, block.getWorld().getName(),
+                    block.getX(), block.getY(), block.getZ());
+            return result instanceof Boolean b && b;
+        } catch (Exception e) {
             return false;
         }
     }

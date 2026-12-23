@@ -89,8 +89,10 @@ public final class BlockBreakHelper {
      */
     public static boolean canPickaxeHarvest(ItemStack tool, Block block) {
         Material blockType = block.getType();
+        // ICE_CRYSTAL (26.4) is pickaxe-mined but, unlike AMETHYST_CLUSTER, not flagged solid.
+        // Area Mine cancels the break first, so rejecting it here would make it unminable.
         if (blockType.isAir() || blockType == Material.BEDROCK || blockType == Material.BARRIER
-                || !blockType.isSolid()) {
+                || (!blockType.isSolid() && blockType != Material.ICE_CRYSTAL)) {
             return false;
         }
 
@@ -289,6 +291,9 @@ public final class BlockBreakHelper {
             Material.SNOW_BLOCK, Material.MUD, Material.COARSE_DIRT, Material.ROOTED_DIRT,
             Material.PODZOL, Material.MYCELIUM, Material.FARMLAND, Material.DIRT_PATH,
             Material.POWDER_SNOW, Material.MUDDY_MANGROVE_ROOTS,
+            // 26.4 snow bricks, the only shovel-mined family with slab, stairs and wall
+            Material.SNOW_BRICKS, Material.SNOW_BRICK_SLAB,
+            Material.SNOW_BRICK_STAIRS, Material.SNOW_BRICK_WALL,
             // All concrete powder colors
             Material.WHITE_CONCRETE_POWDER, Material.ORANGE_CONCRETE_POWDER,
             Material.MAGENTA_CONCRETE_POWDER, Material.LIGHT_BLUE_CONCRETE_POWDER,
@@ -318,6 +323,7 @@ public final class BlockBreakHelper {
      * @return true if the player can break the block
      */
     public static boolean canBreak(Player player, Block block) {
+        if (BuildersDreamHook.isDreamBlock(block)) return false;
         return LandClaimHook.canBreak(player, block);
     }
 }

@@ -68,6 +68,8 @@ public class HarvesterListener implements Listener {
 
         Block brokenBlock = event.getBlock();
         if (!isMatureCrop(brokenBlock)) return;
+        // A dream crop breaks the normal way, where BuildersDream removes its drops.
+        if (BuildersDreamHook.isDreamBlock(brokenBlock)) return;
 
         // Cancel the vanilla break — we handle the harvest
         event.setCancelled(true);
