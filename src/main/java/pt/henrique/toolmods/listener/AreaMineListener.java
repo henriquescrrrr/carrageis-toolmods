@@ -1,5 +1,6 @@
 package pt.henrique.toolmods.listener;
 
+import pt.henrique.toolmods.hook.BuildersDreamHook;
 import pt.henrique.toolmods.ToolMods;
 import pt.henrique.toolmods.hook.PlayerSettingsHook;
 import pt.henrique.toolmods.mod.ModType;
@@ -58,6 +59,8 @@ public class AreaMineListener implements Listener {
 
         // No relevant mods → let vanilla handle it
         if (!hasAreaMine3 && !hasAreaMine5 && !hasAutoSmelt && !hasTelepathy) return;
+        // A dream block breaks the normal way, where BuildersDream removes its drops.
+        if (BuildersDreamHook.isDreamBlock(event.getBlock())) return;
 
         boolean sneaking = player.isSneaking();
         boolean hasSilkTouch = tool.containsEnchantment(Enchantment.SILK_TOUCH);

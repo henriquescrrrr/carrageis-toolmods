@@ -1,5 +1,6 @@
 package pt.henrique.toolmods.listener;
 
+import pt.henrique.toolmods.hook.BuildersDreamHook;
 import pt.henrique.toolmods.ToolMods;
 import pt.henrique.toolmods.hook.PlayerSettingsHook;
 import pt.henrique.toolmods.mod.ModType;
@@ -82,6 +83,8 @@ public class VeinMinerListener implements Listener {
 
         // Must be an ore block
         if (!isOre(brokenBlock.getType())) return;
+        // A dream block breaks the normal way, where BuildersDream removes its drops.
+        if (BuildersDreamHook.isDreamBlock(brokenBlock)) return;
 
         // Cancel the event — we handle everything
         event.setCancelled(true);

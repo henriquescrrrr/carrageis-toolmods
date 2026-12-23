@@ -1,5 +1,6 @@
 package pt.henrique.toolmods.listener;
 
+import pt.henrique.toolmods.hook.BuildersDreamHook;
 import pt.henrique.toolmods.ToolMods;
 import pt.henrique.toolmods.hook.AntiXrayHook;
 import pt.henrique.toolmods.hook.PlayerSettingsHook;
@@ -83,6 +84,8 @@ public class TreeFellerListener implements Listener {
 
         Block brokenBlock = event.getBlock();
         if (!isLog(brokenBlock.getType())) return;
+        // A dream block breaks the normal way, where BuildersDream removes its drops.
+        if (BuildersDreamHook.isDreamBlock(brokenBlock)) return;
 
         // Validate: check for leaves within 6 blocks (confirm it's a tree, not a structure)
         if (!hasNearbyLeaves(brokenBlock, 6)) return;
